@@ -1,0 +1,28 @@
+#!/usr/bin/env zsh
+
+DOCS_DIR="${1:-.}"
+SIDEBAR="_sidebar.md"
+
+# 清空旧侧边栏
+: > "$SIDEBAR"
+
+# 递归遍历
+find "$DOCS_DIR" -type f -name '*.md' | sort | while IFS= read -r file; do
+  # 相对路径（去掉 ./）
+  rel_path="${file#./}"
+
+  # 跳过 sidebar 自身
+  [[ "$rel_path" == "_sidebar.md" ]] && continue
+
+  # 提取文件名（无扩展名）
+  name="${rel_path:t:r}"
+
+  # 转义方括号（Docsify 必须）
+  title="${name//\[/\\[}"
+  title="${title//\\]/\\]}"
+
+  # 输出（引号防止空格炸裂）
+  printf '* [%s](%s)\n' "$title" "$rel_path" >> "$SIDEBAR"
+done
+
+echo "✅ _sidebar.md 已生成"
